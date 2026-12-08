@@ -1,0 +1,8 @@
+Package: local.retroshuangpin.ios6
+Name: RetroShuangpin for iOS 6 (experimental)
+Version: 0.4.0
+Architecture: iphoneos-arm
+Maintainer: RetroShuangpin contributors
+Section: Keyboards
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Description: Experimental offline Shuangpin keyboards for iOS 6

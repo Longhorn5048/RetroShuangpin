@@ -2,6 +2,9 @@
 /Generated/
 /RetroShuangpin.xcodeproj/
 /build/
+/.theos/
+/legacy/ios6/.theos/
+/legacy/ios6/packages/
 *.deb
 *.ipa
 __pycache__/

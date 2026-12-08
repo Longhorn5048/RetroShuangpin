@@ -16,11 +16,12 @@
 | 系统 | 接入方式 | 验证状态 |
 | --- | --- | --- |
 | iOS 8–10 | 八个系统键盘扩展，可打包为 rootful `.deb` | 已用现代 SDK 构建宿主和全部扩展，已校验词库与 Debian 包结构。旧版链接、安装与真机注册待验证 |
-| iOS 4–7、iPad OS 3.2 | 需要单独的 UIKit 输入模式适配器 | 已核对 iOS 6.1 的接口，尚无可装包 |
+| iOS 6 | 实验性 MobileSubstrate 适配器，使用旧版 UIKit 的输入模式列表 | 已用 SDK 6.1 构建 ARMv7 并校验签名与 `.deb`。系统列表注册和切换仍需真机验证 |
+| iOS 4–5、iOS 7、iPad OS 3.2 | 需要单独的 UIKit 输入模式适配器 | 待实现 |
 | iPhone OS 3.0–3.1.3 | iKeyEx 3 数据包，八个独立模式 | `.deb` 已生成。已用移植到 Mac 的原始转换器校验八套词表，尚未真机安装 |
 | iPhone OS 2.x | 早期 iKeyEx 使用另一套接口 | 待实现 |
 
-iOS 8 才提供键盘扩展 API。iPhone OS 3 的适配沿用 iKeyEx 的输入模式注册。iOS 6.1 的 UIKit 已经有 `UIKeyboardInputModeController` 和 `UIKeyboardImpl` 的输入模式管理接口，仍需验证模式注册、系统显示名称和活跃键盘切换。 [Apple 自定义键盘扩展文档](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/CustomKeyboard.html) · [iOS 6.1 UIKit 头文件](https://github.com/MP0w/iOS-Headers/tree/master/iOS6.1/Frameworks/UIKit)
+iOS 8 才提供键盘扩展 API。iPhone OS 3 的适配沿用 iKeyEx 的输入模式注册，iOS 6 的适配使用 `UIKeyboardInputModeController` 和 `UIKeyboardImpl`。 [Apple 自定义键盘扩展文档](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/CustomKeyboard.html) · [iOS 6.1 UIKit 头文件](https://github.com/MP0w/iOS-Headers/tree/master/iOS6.1/Frameworks/UIKit)
 
 ## 构建和验证
 
@@ -49,6 +50,22 @@ python3 tools/package_rootful.py /path/to/RetroShuangpin.app RetroShuangpin.deb
 
 字母区有实体 `;` 键。微软和搜狗把它作为 `ing` 编码键，小鹤和自然码保留各自的标准韵母键。iKeyEx 使用旧系统的拟物键盘外观和候选栏。词表最长保留四个音节，适配 iKeyEx 每条编码最多九个字符的限制。 `.pat` 和 `.kns` 索引由设备自身的 iKeyEx 生成。 [networkpx 原始文档及仓颉安装示例](https://code.google.com/archive/p/networkpx/source) · [iKeyEx 发布记录](https://networkpx.blogspot.com/search/label/iKeyEx)
 
+### 已越狱的 iOS 6
+
+实验包要求 MobileSubstrate，目标架构为 ARMv7，对应 iPhone 3GS、iPhone 4／4S／5 等 32 位设备。设计上八个模式可在「设置 → 通用 → 键盘 → 键盘」分别添加，通过地球键切换。双拼界面只在普通软件键盘输入框显示。密码框、数字键盘和外接键盘继续走系统键盘。卸载测试包之前，可先从系统键盘列表移除这些测试模式。
+
+使用已经配置好 SDK 6.1 与 ARMv7 经典链接器的 Theos 时运行 `make ios6`。也可用已核验的 SDK、`ld64` 与 `ldid` 在 macOS 上直接打包：
+
+```sh
+make dictionaries
+make test-ios6
+python3 tools/build_ios6.py --sdk /path/to/iPhoneOS6.1.sdk \
+  --linker /path/to/arm-apple-darwin11-ld --ldid /path/to/ldid \
+  build/retroshuangpin-ios6_0.4.0_iphoneos-arm.deb
+```
+
+适配器在运行时检查 iOS 版本、UIKit 方法、命名函数、MobileSubstrate 和词库。宿主检查覆盖简繁模式分组、轮换顺序、键位后缀，以及二进制的部署版本和 SHA-1 代码页签名。iOS 的私有键盘接口行为仍需设备确认，尤其是「添加新键盘」列表、返回系统键盘和切换应用后的表现。 [Apple Silicon 上的 iOS 6 构建记录](https://openrevive.org/guides/theos-ios6-apple-silicon.html)
+
 ## License / 授权
 
 Source code is GPL-3.0. The bundled CC-CEDICT snapshot, derived SQLite indexes and CIN tables are separately licensed under CC BY-SA 4.0. The derived data keep simplified and traditional headwords and transform their readings into Shuangpin keys. [CC-CEDICT](https://cc-cedict.org/editor/editor.php?handler=Download) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
@@ -57,4 +74,4 @@ CC-CEDICT is maintained by its contributors and published by MDBG, with work bas
 
 ## English summary
 
-An offline Shuangpin keyboard project for legacy iOS. Microsoft, Flypy, Ziranma and Sogou each offer separate Simplified and Traditional keyboards. iOS 8–10 uses system keyboard extensions, with rootful Debian packaging for signed builds. `make ikeyex` builds a data package for iKeyEx 3 on iPhone OS 3.0–3.1.3. Devices running iPhone OS 2.x, iPad OS 3.2 or iOS 4–7 still need adapters. Neither packaging route has been verified on a device. Run `make prepare` and `make test` to validate the project and packages.
+An offline Shuangpin keyboard project for legacy iOS. Microsoft, Flypy, Ziranma and Sogou each offer separate Simplified and Traditional keyboards. iOS 8–10 uses system keyboard extensions. The iOS 6 Substrate adapter is experimental, with an ARMv7 package verified offline. `make ikeyex` builds a data package for iKeyEx 3 on iPhone OS 3.0–3.1.3. Devices running iPhone OS 2.x, iPad OS 3.2, iOS 4–5, or iOS 7 still need adapters. On-device verification is pending.

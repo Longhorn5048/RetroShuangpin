@@ -1,4 +1,4 @@
-#import <UIKit/UIKit.h>
+#import "RetroShuangpin.h"
 #import <QuartzCore/QuartzCore.h>
 #include <sqlite3.h>
 
@@ -265,6 +265,14 @@ static NSArray *RSCandidates(sqlite3 *database, NSString *code, BOOL traditional
 
 @end
 
+UIView *RSCreateKeyboardView(id<UIKeyInput> editor, BOOL traditional,
+                            NSString *dictionaryPath, NSString *ingKey,
+                            SEL switchKeyboard) {
+    return [[RSKeyboard alloc] initWithEditor:editor traditional:traditional
+                              dictionaryPath:dictionaryPath ingKey:ingKey
+                              switchKeyboard:switchKeyboard];
+}
+
 #if defined(RS_KEYBOARD_EXTENSION)
 @interface RSKeyboardController : UIInputViewController <UIKeyInput>
 @end
@@ -277,11 +285,9 @@ static NSArray *RSCandidates(sqlite3 *database, NSString *code, BOOL traditional
     NSString *language = [[extension objectForKey:@"NSExtensionAttributes"] objectForKey:@"PrimaryLanguage"];
     NSString *layout = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"RSLayout"];
     NSString *path = [[NSBundle mainBundle] pathForResource:layout ofType:@"sqlite"];
-    RSKeyboard *keyboard = [[RSKeyboard alloc] initWithEditor:self
-                                                  traditional:[language isEqualToString:@"zh-Hant"]
-                                               dictionaryPath:path
-                                                        ingKey:[[NSBundle mainBundle] objectForInfoDictionaryKey:@"RSIngKey"]
-                                               switchKeyboard:@selector(goToNextKeyboard:)];
+    NSString *ingKey = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"RSIngKey"];
+    UIView *keyboard = RSCreateKeyboardView(self, [language isEqualToString:@"zh-Hant"], path, ingKey,
+                                            @selector(goToNextKeyboard:));
     keyboard.frame = self.view.bounds;
     keyboard.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [self.view addSubview:keyboard];
