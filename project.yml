@@ -1,0 +1,91 @@
+name: RetroShuangpin
+options:
+  projectFormat: xcode14_0
+  deploymentTarget:
+    iOS: '8.0'
+settings:
+  base:
+    ARCHS: 'armv7 arm64'
+    ONLY_ACTIVE_ARCH: NO
+    CLANG_ENABLE_OBJC_ARC: NO
+    TARGETED_DEVICE_FAMILY: '1,2'
+    MARKETING_VERSION: '0.2.0'
+    CURRENT_PROJECT_VERSION: '2'
+targetTemplates:
+  ShuangpinKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - RetroShuangpin.m
+      - path: data/generated/${layout}.sqlite
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.retroshuangpin.app.${identifier}
+        GCC_PREPROCESSOR_DEFINITIONS: '$(inherited) RS_KEYBOARD_EXTENSION=1'
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: Generated/${identifier}.plist
+      properties:
+        CFBundleDisplayName: '${title}'
+        CFBundleShortVersionString: '$(MARKETING_VERSION)'
+        CFBundleVersion: '$(CURRENT_PROJECT_VERSION)'
+        RSLayout: '${layout}'
+        RSIngKey: '${ing}'
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: RSKeyboardController
+          NSExtensionAttributes:
+            PrimaryLanguage: '${language}'
+            RequestsOpenAccess: false
+    dependencies:
+      - sdk: libsqlite3.tbd
+      - sdk: QuartzCore.framework
+targets:
+  RetroShuangpin:
+    type: application
+    platform: iOS
+    sources: [Host.m]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.retroshuangpin.app
+    info:
+      path: Generated/Host.plist
+      properties:
+        CFBundleDisplayName: 旧版双拼
+        CFBundleShortVersionString: '$(MARKETING_VERSION)'
+        CFBundleVersion: '$(CURRENT_PROJECT_VERSION)'
+        UIRequiresFullScreen: true
+    dependencies:
+      - {target: SimplifiedKeyboard, embed: true}
+      - {target: TraditionalKeyboard, embed: true}
+      - {target: FlypySimplified, embed: true}
+      - {target: FlypyTraditional, embed: true}
+      - {target: ZiranmaSimplified, embed: true}
+      - {target: ZiranmaTraditional, embed: true}
+      - {target: SogouSimplified, embed: true}
+      - {target: SogouTraditional, embed: true}
+  SimplifiedKeyboard:
+    templates: [ShuangpinKeyboard]
+    templateAttributes: {identifier: simplified, layout: microsoft, title: '微软双拼（简体）', language: zh-Hans, ing: ';'}
+  TraditionalKeyboard:
+    templates: [ShuangpinKeyboard]
+    templateAttributes: {identifier: traditional, layout: microsoft, title: '微軟雙拼（繁體）', language: zh-Hant, ing: ';'}
+  FlypySimplified:
+    templates: [ShuangpinKeyboard]
+    templateAttributes: {identifier: flypy.simplified, layout: flypy, title: '小鹤双拼（简体）', language: zh-Hans, ing: k}
+  FlypyTraditional:
+    templates: [ShuangpinKeyboard]
+    templateAttributes: {identifier: flypy.traditional, layout: flypy, title: '小鶴雙拼（繁體）', language: zh-Hant, ing: k}
+  ZiranmaSimplified:
+    templates: [ShuangpinKeyboard]
+    templateAttributes: {identifier: ziranma.simplified, layout: ziranma, title: '自然码双拼（简体）', language: zh-Hans, ing: y}
+  ZiranmaTraditional:
+    templates: [ShuangpinKeyboard]
+    templateAttributes: {identifier: ziranma.traditional, layout: ziranma, title: '自然碼雙拼（繁體）', language: zh-Hant, ing: y}
+  SogouSimplified:
+    templates: [ShuangpinKeyboard]
+    templateAttributes: {identifier: sogou.simplified, layout: sogou, title: '搜狗双拼（简体）', language: zh-Hans, ing: ';'}
+  SogouTraditional:
+    templates: [ShuangpinKeyboard]
+    templateAttributes: {identifier: sogou.traditional, layout: sogou, title: '搜狗雙拼（繁體）', language: zh-Hant, ing: ';'}

@@ -1,0 +1,8 @@
+/data/generated/
+/Generated/
+/RetroShuangpin.xcodeproj/
+/build/
+*.deb
+*.ipa
+__pycache__/
+.DS_Store
